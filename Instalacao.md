@@ -35,14 +35,24 @@ healthcheck:
 # config/packages/healthcheck.yaml (tudo opcional)
 healthcheck:
     version: '%env(default::HEALTHCHECK_VERSION)%'
-    metrics: true                    # memória, CPU (load) e disco quando der para ler
+    metrics: true                    # host, memória, CPU, disco/I-O e logs (snapshot, veja Metricas)
+    config_file: '%kernel.project_dir%/healthcheck.json'   # disco e logs medidos (veja Configuracao)
+    metrics_file: '%kernel.project_dir%/var/healthcheck-metrics.json'
+    metrics_interval: 60             # segundos mínimos entre coletas
+    refresh_on_request: true         # snapshot ausente/velho: no máximo 1 coleta com lock por intervalo
     doctrine_connections: [default]  # SELECT 1 em cada conexão (check crítico "database")
     register_on_terminate: true      # auto-registro depois da resposta, quando devido
 ```
 
+Cron (a cada minuto) para manter as métricas atualizadas:
+
+```cron
+* * * * * cd /caminho/do/projeto && php bin/console healthcheck:metrics --no-debug -q
+```
+
 Libere `^/health` no firewall (`PUBLIC_ACCESS`). Checks próprios: serviços que implementam
 `ControleOnline\Healthcheck\Check\CheckInterface` entram sozinhos (autoconfigure).
-Comando: `bin/console healthcheck:register [--force]`.
+Comandos: `bin/console healthcheck:register [--force]` e `bin/console healthcheck:metrics [--force]`.
 
 ## PHP puro
 
@@ -50,11 +60,15 @@ Comando: `bin/console healthcheck:register [--force]`.
 require 'vendor/autoload.php';
 
 use ControleOnline\Healthcheck\Healthcheck;
+use ControleOnline\Healthcheck\Metrics\MetricsStore;
 
-(new Healthcheck('1.2.3'))
+// Lê ./healthcheck.json e o snapshot ./var/healthcheck-metrics.json (não coleta por requisição).
+(new Healthcheck('1.2.3', MetricsStore::fromConfigFile(__DIR__ . '/healthcheck.json')))
     ->addCheck('database', fn () => $pdo->query('SELECT 1') !== false)
     ->addCheck('cache', fn () => is_writable(__DIR__ . '/cache'), critical: false)
     ->respond();
 ```
+
+Métricas (cron a cada minuto): `vendor/bin/healthcheck-metrics [--force] [--config=healthcheck.json] [--file=var/healthcheck-metrics.json]`.
 
 Registro: `vendor/bin/healthcheck-register [--force] [--state=var/healthcheck-registration.json]` (no deploy).

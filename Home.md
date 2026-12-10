@@ -5,7 +5,9 @@ Pacote Composer `controleonline/healthcheck-sdk`: healthcheck padrão da Control
 [monitor-service](https://github.com/ControleOnline/monitor-service/wiki).
 
 - [[Instalacao]]: Symfony e PHP puro.
-- [[Contrato]]: JSON do healthcheck e do registro (JSON Schema).
+- [[Contrato]]: JSON do healthcheck (contrato 1.1) e do registro (JSON Schema).
+- [[Metricas]]: métricas do servidor coletadas fora da requisição (snapshot, cron, `collected_at`).
+- [[Configuracao]]: `healthcheck.json` (disco e pastas de log).
 - [[Auto-registro]]: como e quando a aplicação se registra nos monitores.
 - [[Fluxo-de-release]]: versões e Packagist.
 
