@@ -39,12 +39,13 @@ healthcheck:
     config_file: '%kernel.project_dir%/healthcheck.json'   # disco e logs medidos (veja Configuracao)
     metrics_file: '%kernel.project_dir%/var/healthcheck-metrics.json'
     metrics_interval: 60             # segundos mínimos entre coletas
-    refresh_on_request: true         # snapshot ausente/velho: no máximo 1 coleta com lock por intervalo
+    refresh_on_terminate: true       # coleta vencida roda depois da resposta do /health (kernel.terminate)
+    refresh_on_request: false        # legado: coletar dentro da requisição (só sem refresh_on_terminate)
     doctrine_connections: [default]  # SELECT 1 em cada conexão (check crítico "database")
     register_on_terminate: true      # auto-registro depois da resposta, quando devido
 ```
 
-Cron (a cada minuto) para manter as métricas atualizadas:
+Cron opcional (a cada minuto), para manter as métricas atualizadas mesmo sem chamadas ao `/health`:
 
 ```cron
 * * * * * cd /caminho/do/projeto && php bin/console healthcheck:metrics --no-debug -q

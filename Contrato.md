@@ -13,6 +13,9 @@ Versão atual: **1.1** (`schema/health.schema.json`). A 1.1 só acrescenta campo
   "contract": "1.1",
   "collected_at": "2026-12-10T12:00:00+00:00",
   "collected_age_seconds": 5,
+  "collect_duration_ms": 41,
+  "duration_ms": 4,
+  "request_duration_ms": 18,
   "checks": {"database": {"status": "ok", "duration_ms": 3}},
   "host": {"os": "Linux", "uptime_seconds": 864000},
   "memory": {
@@ -53,6 +56,10 @@ Versão atual: **1.1** (`schema/health.schema.json`). A 1.1 só acrescenta campo
   `collected_age_seconds`: idade dos dados em segundos. Se a coleta parar, o `/health` continua respondendo
   com os dados velhos e com a idade crescendo. O monitor deve tratar dados velhos (por exemplo, mais de
   5 minutos) como um alerta.
+- `duration_ms`: tempo no servidor para montar o relatório. `request_duration_ms`: tempo desde que o PHP
+  recebeu a requisição (inclui boot do framework); `null` fora de requisição web. `collect_duration_ms`:
+  duração da última coleta de métricas, que roda depois da resposta (`null` se nunca houve coleta). Servem
+  para separar lentidão do servidor de problema de rede. Veja [[Metricas]].
 - Taxas (`cpu.usage_percent`, `cpu.iowait_percent`, `disk.*_per_second`, `disk.busy_percent`) são médias
   desde a coleta anterior. `disk.read_bytes`/`write_bytes` são acumulados desde o boot, do dispositivo do disco
   monitorado ou, quando ele não aparece em `/proc/diskstats` (overlay, rede), da soma dos discos físicos.
